@@ -46,8 +46,9 @@ setInterval(() => {
  * @param {import('express').NextFunction} next
  */
 export function rateLimiter(req, res, next) {
-  // Respect X-Forwarded-For when behind a reverse proxy
-  const ip  = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip;
+  // req.ip honours the `trust proxy` setting, so a client cannot spoof it
+  // by sending its own X-Forwarded-For header.
+  const ip  = req.ip;
   const now = Date.now();
 
   let entry = store.get(ip);
